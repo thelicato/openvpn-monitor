@@ -1,6 +1,6 @@
 # OpenVPN Monitor Container
 
-This container connects to an OpenVPN server using an `.ovpn` file, periodically checks whether one or more internal IPs are reachable through the VPN, and sends Telegram alerts when checks fail.
+This container connects to an OpenVPN server using an `.ovpn` file, periodically checks whether internal IPs are reachable and custom domains resolve through the VPN, and sends Telegram alerts when checks fail.
 
 ## Files
 
@@ -49,7 +49,9 @@ docker logs -f openvpn-monitor
 | Variable | Required | Default | Description |
 |---|---:|---|---|
 | `OVPN_FILE` | yes | `/vpn/client.ovpn` in Compose | Path to the `.ovpn` file inside the container. |
-| `CHECK_IPS` | yes | none | Comma-separated list of internal IPs to ping. |
+| `CHECK_IPS` | one of `CHECK_IPS`/`CHECK_DOMAINS` | none | Comma-separated list of internal IPs to ping. |
+| `CHECK_DOMAINS` | one of `CHECK_IPS`/`CHECK_DOMAINS` | none | Comma-separated list of domains to resolve with `dig`. |
+| `DNS_SERVER` | no | container resolver | DNS server to query for domain checks. Leave empty to use the container resolver. |
 | `TELEGRAM_BOT_TOKEN` | no | none | Telegram bot token. If omitted, alerts are logged only. |
 | `TELEGRAM_CHAT_ID` | no | none | Telegram chat ID. If omitted, alerts are logged only. |
 | `VPN_NAME` | no | `openvpn-monitor` | Name shown in logs and Telegram messages. |
@@ -67,3 +69,4 @@ docker logs -f openvpn-monitor
 - The container needs `NET_ADMIN` and `/dev/net/tun`.
 - This monitors connectivity from inside the container. It does not route traffic for other containers unless you intentionally configure that separately.
 - If ping is blocked by your home network devices, use IPs that respond to ICMP, such as your router, NAS, or a server you control.
+- If `DNS_SERVER` is set, domain checks use `dig @DNS_SERVER`; otherwise they use the container resolver.

@@ -37,14 +37,15 @@ trim() {
   printf '%s' "$value"
 }
 
-has_check_ips() {
-  local -a raw_ips=()
-  local raw_ip ip
+has_csv_entries() {
+  local value="${1:-}"
+  local -a raw_values=()
+  local raw_value entry
 
-  IFS=',' read -r -a raw_ips <<< "${CHECK_IPS}"
-  for raw_ip in "${raw_ips[@]}"; do
-    ip="$(trim "${raw_ip}")"
-    [[ -n "${ip}" ]] && return 0
+  IFS=',' read -r -a raw_values <<< "${value}"
+  for raw_value in "${raw_values[@]}"; do
+    entry="$(trim "${raw_value}")"
+    [[ -n "${entry}" ]] && return 0
   done
 
   return 1
@@ -60,12 +61,29 @@ require_positive_integer() {
   fi
 }
 
-require_env OVPN_FILE
-require_env CHECK_IPS
+require_command() {
+  local command_name="$1"
 
-if ! has_check_ips; then
-  log "CHECK_IPS must contain at least one non-empty IP address"
+  if ! command -v "${command_name}" >/dev/null 2>&1; then
+    log "Missing required command: ${command_name}"
+    exit 1
+  fi
+}
+
+require_env OVPN_FILE
+
+CHECK_IPS="${CHECK_IPS:-}"
+CHECK_DOMAINS="${CHECK_DOMAINS:-}"
+DNS_SERVER="$(trim "${DNS_SERVER:-}")"
+DNS_SERVER="${DNS_SERVER#@}"
+
+if ! has_csv_entries "${CHECK_IPS}" && ! has_csv_entries "${CHECK_DOMAINS}"; then
+  log "At least one of CHECK_IPS or CHECK_DOMAINS must contain a non-empty value"
   exit 1
+fi
+
+if has_csv_entries "${CHECK_DOMAINS}"; then
+  require_command dig
 fi
 
 VPN_NAME="${VPN_NAME:-openvpn-monitor}"
@@ -75,7 +93,7 @@ OPENVPN_EXTRA_ARGS="${OPENVPN_EXTRA_ARGS:-}"
 OPENVPN_RESTART_DELAY="${OPENVPN_RESTART_DELAY:-10}"
 
 require_positive_integer CHECK_INTERVAL_MINUTES "${CHECK_INTERVAL_MINUTES}"
-export CHECK_INTERVAL_MINUTES
+export CHECK_IPS CHECK_DOMAINS CHECK_INTERVAL_MINUTES DNS_SERVER
 
 if [[ ! -f "${OVPN_FILE}" ]]; then
   log "OVPN_FILE does not exist: ${OVPN_FILE}"
@@ -107,7 +125,7 @@ start_openvpn() {
 }
 
 start_monitor() {
-  log "Starting monitor for CHECK_IPS=${CHECK_IPS}"
+  log "Starting monitor for CHECK_IPS=${CHECK_IPS:-none} CHECK_DOMAINS=${CHECK_DOMAINS:-none}"
   /app/monitor.sh "${OPENVPN_LOG}" &
   MONITOR_PID="$!"
 }
