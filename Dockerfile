@@ -9,6 +9,7 @@ RUN apt-get update \
         iputils-ping \
         openvpn \
         tzdata \
+        bind9-dnsutils \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
