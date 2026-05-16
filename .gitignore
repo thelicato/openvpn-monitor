@@ -1,0 +1,6 @@
+.env
+vpn/*.ovpn
+vpn/*.conf
+vpn/*.key
+vpn/*.crt
+vpn/*.pem
