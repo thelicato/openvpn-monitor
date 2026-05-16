@@ -1,0 +1,22 @@
+services:
+  openvpn-monitor:
+    build: .
+    container_name: openvpn-monitor
+    restart: unless-stopped
+
+    # Required so OpenVPN can create/manage the tun interface.
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+
+    env_file:
+      - .env
+
+    environment:
+      # Path inside the container. The file is mounted below.
+      OVPN_FILE: /vpn/client.ovpn
+
+    volumes:
+      # Put your .ovpn file at ./vpn/client.ovpn on the host.
+      - ./data:/vpn:ro
