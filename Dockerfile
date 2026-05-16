@@ -1,12 +1,15 @@
-FROM alpine:3.20
+FROM debian:stable-slim
 
-RUN apk add --no-cache \
-    bash \
-    openvpn \
-    curl \
-    iputils \
-    ca-certificates \
-    tzdata
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        bash \
+        ca-certificates \
+        curl \
+        iproute2 \
+        iputils-ping \
+        openvpn \
+        tzdata \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

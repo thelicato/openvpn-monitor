@@ -12,7 +12,7 @@ This container connects to an OpenVPN server using an `.ovpn` file, periodically
 ├── monitor.sh
 ├── .env.example
 ├── .gitignore
-└── vpn/
+└── data/
     └── client.ovpn
 ```
 
@@ -21,8 +21,8 @@ This container connects to an OpenVPN server using an `.ovpn` file, periodically
 1. Put your OpenVPN client file here:
 
 ```bash
-mkdir -p vpn
-cp /path/to/your/client.ovpn vpn/client.ovpn
+mkdir -p data
+cp /path/to/your/client.ovpn data/client.ovpn
 ```
 
 2. Create your environment file:

@@ -18,5 +18,5 @@ services:
       OVPN_FILE: /vpn/client.ovpn
 
     volumes:
-      # Put your .ovpn file at ./vpn/client.ovpn on the host.
+      # Put your .ovpn file at ./data/client.ovpn on the host.
       - ./data:/vpn:ro

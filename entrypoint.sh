@@ -30,8 +30,33 @@ require_env() {
   fi
 }
 
+trim() {
+  local value="$1"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s' "$value"
+}
+
+has_check_ips() {
+  local -a raw_ips=()
+  local raw_ip ip
+
+  IFS=',' read -r -a raw_ips <<< "${CHECK_IPS}"
+  for raw_ip in "${raw_ips[@]}"; do
+    ip="$(trim "${raw_ip}")"
+    [[ -n "${ip}" ]] && return 0
+  done
+
+  return 1
+}
+
 require_env OVPN_FILE
 require_env CHECK_IPS
+
+if ! has_check_ips; then
+  log "CHECK_IPS must contain at least one non-empty IP address"
+  exit 1
+fi
 
 if [[ ! -f "${OVPN_FILE}" ]]; then
   log "OVPN_FILE does not exist: ${OVPN_FILE}"
