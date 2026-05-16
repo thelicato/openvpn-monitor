@@ -2,7 +2,7 @@ services:
   openvpn-monitor:
     build: .
     container_name: openvpn-monitor
-    restart: unless-stopped
+    restart: always
 
     # Required so OpenVPN can create/manage the tun interface.
     cap_add:

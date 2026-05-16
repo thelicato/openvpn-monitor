@@ -53,7 +53,7 @@ docker logs -f openvpn-monitor
 | `TELEGRAM_BOT_TOKEN` | no | none | Telegram bot token. If omitted, alerts are logged only. |
 | `TELEGRAM_CHAT_ID` | no | none | Telegram chat ID. If omitted, alerts are logged only. |
 | `VPN_NAME` | no | `openvpn-monitor` | Name shown in logs and Telegram messages. |
-| `CHECK_INTERVAL` | no | `60` | Seconds between checks. |
+| `CHECK_INTERVAL_MINUTES` | no | `1` | Minutes between checks. Must be a positive integer. |
 | `STARTUP_GRACE_SECONDS` | no | `30` | Seconds to wait for OpenVPN before beginning checks. |
 | `PING_COUNT` | no | `2` | ICMP packets per IP check. |
 | `PING_TIMEOUT` | no | `3` | Seconds to wait for each ping response. |

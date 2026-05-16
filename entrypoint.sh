@@ -50,6 +50,16 @@ has_check_ips() {
   return 1
 }
 
+require_positive_integer() {
+  local name="$1"
+  local value="$2"
+
+  if [[ ! "${value}" =~ ^[1-9][0-9]*$ ]]; then
+    log "${name} must be a positive integer"
+    exit 1
+  fi
+}
+
 require_env OVPN_FILE
 require_env CHECK_IPS
 
@@ -57,6 +67,15 @@ if ! has_check_ips; then
   log "CHECK_IPS must contain at least one non-empty IP address"
   exit 1
 fi
+
+VPN_NAME="${VPN_NAME:-openvpn-monitor}"
+OPENVPN_LOG="${OPENVPN_LOG:-/tmp/openvpn.log}"
+CHECK_INTERVAL_MINUTES="${CHECK_INTERVAL_MINUTES:-1}"
+OPENVPN_EXTRA_ARGS="${OPENVPN_EXTRA_ARGS:-}"
+OPENVPN_RESTART_DELAY="${OPENVPN_RESTART_DELAY:-10}"
+
+require_positive_integer CHECK_INTERVAL_MINUTES "${CHECK_INTERVAL_MINUTES}"
+export CHECK_INTERVAL_MINUTES
 
 if [[ ! -f "${OVPN_FILE}" ]]; then
   log "OVPN_FILE does not exist: ${OVPN_FILE}"
@@ -67,11 +86,6 @@ if [[ ! -c /dev/net/tun ]]; then
   log "/dev/net/tun is missing. In Compose, add: devices: [\"/dev/net/tun:/dev/net/tun\"]"
   exit 1
 fi
-
-VPN_NAME="${VPN_NAME:-openvpn-monitor}"
-OPENVPN_LOG="${OPENVPN_LOG:-/tmp/openvpn.log}"
-OPENVPN_EXTRA_ARGS="${OPENVPN_EXTRA_ARGS:-}"
-OPENVPN_RESTART_DELAY="${OPENVPN_RESTART_DELAY:-10}"
 
 OPENVPN_PID=""
 MONITOR_PID=""

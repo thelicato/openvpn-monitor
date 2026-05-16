@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 OPENVPN_LOG="${1:-/tmp/openvpn.log}"
 VPN_NAME="${VPN_NAME:-openvpn-monitor}"
-CHECK_INTERVAL="${CHECK_INTERVAL:-60}"
+CHECK_INTERVAL_MINUTES="${CHECK_INTERVAL_MINUTES:-1}"
 STARTUP_GRACE_SECONDS="${STARTUP_GRACE_SECONDS:-30}"
 PING_COUNT="${PING_COUNT:-2}"
 PING_TIMEOUT="${PING_TIMEOUT:-3}"
@@ -39,6 +39,16 @@ trim() {
   printf '%s' "$value"
 }
 
+require_positive_integer() {
+  local name="$1"
+  local value="$2"
+
+  if [[ ! "${value}" =~ ^[1-9][0-9]*$ ]]; then
+    log "${name} must be a positive integer"
+    exit 1
+  fi
+}
+
 wait_for_tun() {
   local waited=0
   while (( waited < STARTUP_GRACE_SECONDS )); do
@@ -58,7 +68,15 @@ check_ip() {
   ping -c "${PING_COUNT}" -W "${PING_TIMEOUT}" "${ip}" >/dev/null 2>&1
 }
 
+require_positive_integer CHECK_INTERVAL_MINUTES "${CHECK_INTERVAL_MINUTES}"
+CHECK_INTERVAL_SECONDS=$((CHECK_INTERVAL_MINUTES * 60))
+CHECK_INTERVAL_UNIT="minutes"
+if [[ "${CHECK_INTERVAL_MINUTES}" == "1" ]]; then
+  CHECK_INTERVAL_UNIT="minute"
+fi
+
 wait_for_tun
+log "Monitoring every ${CHECK_INTERVAL_MINUTES} ${CHECK_INTERVAL_UNIT}"
 
 vpn_was_down="unknown"
 last_alert_ts=0
@@ -103,5 +121,5 @@ while true; do
     consecutive_failures=0
   fi
 
-  sleep "${CHECK_INTERVAL}"
+  sleep "${CHECK_INTERVAL_SECONDS}"
 done
